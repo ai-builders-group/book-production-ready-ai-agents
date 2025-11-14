@@ -7,38 +7,40 @@ from langchain_core.runnables import Runnable
 from langgraph.graph import END, StateGraph
 from langgraph.prebuilt import ToolNode
 
-from tools.word_counter import count_words
 
-
-# 1. Define the Agent State
 class AgentState(TypedDict):
+    """The state of our agent."""
+
     messages: Annotated[List[BaseMessage], lambda x, y: x + y]
 
 
-def create_graph_app(llm: Runnable) -> Runnable:
-    """
-    Factory function to create the LangGraph app.
-    Takes a language model as input and returns a compiled runnable graph.
-    """
-    tools = [count_words]
+def create_graph_app(llm: Runnable, tools: list) -> Runnable:
+    """Factory function to create the LangGraph app."""
+
+    # 1. Bind the tools to the LLM
     llm_with_tools = llm.bind_tools(tools)
 
-    # 2. Define the Nodes
+    # 2. Define the nodes for the graph
     def call_model(state):
+        """The 'agent' node, which calls the LLM."""
         messages = state["messages"]
         response = llm_with_tools.invoke(messages)
         return {"messages": [response]}
 
     tool_node = ToolNode(tools)
 
-    # 3. Define the Conditional Edge
+    # 3. Define the conditional edge
     def should_continue(state):
+        """
+        Determines the next step. If the LLM made a tool call, we go to the
+        'action' node. Otherwise, we end the process.
+        """
         last_message = state["messages"][-1]
         if last_message.tool_calls:
             return "continue"
         return "end"
 
-    # 4. Build the Graph
+    # 4. Build and compile the graph
     workflow = StateGraph(AgentState)
     workflow.add_node("agent", call_model)
     workflow.add_node("action", tool_node)
@@ -47,5 +49,6 @@ def create_graph_app(llm: Runnable) -> Runnable:
         "agent", should_continue, {"continue": "action", "end": END}
     )
     workflow.add_edge("action", "agent")
+
     app = workflow.compile()
     return app
