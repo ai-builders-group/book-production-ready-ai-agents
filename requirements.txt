@@ -1,0 +1,23 @@
+# Core AI Framework
+langchain
+langchainhub
+langgraph
+
+# LLM API Access
+openrouter
+langchain-community
+langchain-openai
+
+# Observability
+langsmith
+
+# Vectorstore and Document Processing
+faiss-cpu
+unstructured
+pypdf
+
+# UI Frameworks
+chainlit
+
+# Helper for loading environment variables from .env files
+python-dotenv
