@@ -16,6 +16,9 @@ langsmith
 faiss-cpu
 unstructured
 pypdf
+sentence-transformers
+langchain-text-splitters
+langchain-huggingface
 
 # UI Frameworks
 chainlit
