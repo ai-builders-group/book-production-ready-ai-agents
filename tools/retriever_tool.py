@@ -2,8 +2,8 @@
 
 from langchain.tools import tool
 from langchain_community.vectorstores import FAISS
-from langchain_core.pydantic_v1 import BaseModel, Field
 from langchain_huggingface import HuggingFaceEmbeddings
+from pydantic import BaseModel, Field
 
 VECTORSTORE_PATH = "./vectorstore/db_faiss"
 
