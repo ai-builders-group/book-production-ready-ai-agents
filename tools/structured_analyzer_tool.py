@@ -4,8 +4,8 @@ import os
 from functools import lru_cache
 
 from langchain.tools import tool
-from langchain_core.pydantic_v1 import BaseModel, Field
 from langchain_openai import ChatOpenAI
+from pydantic import BaseModel, Field
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from schemas.function_analysis import FunctionAnalysis
