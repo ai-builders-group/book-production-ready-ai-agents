@@ -3,8 +3,8 @@
 import os
 
 from langchain.tools import tool
-from langchain_core.pydantic_v1 import BaseModel, Field
 from langchain_openai import ChatOpenAI
+from pydantic import BaseModel, Field
 
 # Import our custom Pydantic schema
 from schemas.function_analysis import FunctionAnalysis
