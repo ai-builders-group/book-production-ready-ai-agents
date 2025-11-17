@@ -1,5 +1,6 @@
 # Core AI Framework
 langchain
+langchain-core
 langchainhub
 langgraph
 
