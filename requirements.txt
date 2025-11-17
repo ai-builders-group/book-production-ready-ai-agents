@@ -12,6 +12,8 @@ langchain-openai
 # Observability
 langsmith
 
+tenacity
+
 # Vectorstore and Document Processing
 faiss-cpu
 unstructured
