@@ -13,7 +13,7 @@ You will learn how to architect for:
 *   **Reliability:** Enforce structured outputs with Pydantic and ground your agent in facts with RAG.
 *   **Security & Scalability:** Harden your agent against attacks, manage cost and performance, and deploy it to the cloud.
 
-**[➡️ Get Your Copy of the Book Here](https://your-book-sales-link.com)**
+**[➡️ Get Your Copy of the Book Here](https://www.amazon.com/dp/B0G43PPDSP)**
 
 ---
 
