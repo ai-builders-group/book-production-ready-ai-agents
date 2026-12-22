@@ -7,6 +7,7 @@ from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 
 from agent_graph_factory import create_graph_app
+from model_config import MODEL, require_api_key
 from tools.retriever_tool import codebase_retriever
 from tools.structured_analyzer_tool import structured_code_analyzer
 
@@ -29,18 +30,18 @@ Follow these steps:
 def main():
     """Main function to run the agent with structured output capabilities."""
     load_dotenv()
+    require_api_key()
     print("--- Multi-Tool Agent with Structured Output ---")
 
     llm = ChatOpenAI(
-        model="qwen/qwen3-coder-flash",
+        model=MODEL,
         temperature=0,
         openai_api_key=os.getenv("OPENROUTER_API_KEY"),
         openai_api_base=OPENROUTER_API_URL,
     )
-    llm_with_prompt = llm.bind(system=SYSTEM_PROMPT)
 
     tools = [codebase_retriever, structured_code_analyzer]
-    app = create_graph_app(llm_with_prompt, tools)
+    app = create_graph_app(llm, tools, SYSTEM_PROMPT)
 
     query = "Please provide a structured analysis of the 'create_graph_app' function in the `agent_graph_factory.py` file."
     inputs = {"messages": [HumanMessage(content=query)]}

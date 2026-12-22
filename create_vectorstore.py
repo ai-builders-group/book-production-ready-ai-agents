@@ -1,5 +1,8 @@
 # file: create_vectorstore.py
 
+import shutil
+from pathlib import Path
+
 from langchain_community.document_loaders import DirectoryLoader, TextLoader
 from langchain_community.vectorstores import FAISS
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -9,11 +12,25 @@ SOURCE_CODE_PATH = "./source_code"
 VECTORSTORE_PATH = "./vectorstore/db_faiss"
 
 
+def ensure_source_code():
+    """If source_code/ has no Python files yet, copy this project's own .py files into it."""
+    source = Path(SOURCE_CODE_PATH)
+    if any(source.rglob("*.py")):
+        return
+    for pattern in ("*.py", "tools/*.py", "schemas/*.py"):
+        for path in Path(".").glob(pattern):
+            (source / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(path, source / path)
+    print(f"Created {SOURCE_CODE_PATH} from this project's own code.")
+
+
 def main():
     """
     Main function to create a FAISS vectorstore from source code documents.
     """
     print("--- Starting Vectorstore Creation ---")
+
+    ensure_source_code()
 
     # 1. Load: Ingest all .py files from the source_code directory.
     print(f"Loading documents from {SOURCE_CODE_PATH}...")

@@ -12,6 +12,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import END, StateGraph
 from langgraph.prebuilt import ToolNode
 
+from model_config import MODEL
 from tools.word_counter import count_words
 
 # Define the constant for the OpenRouter API URL
@@ -34,7 +35,7 @@ def main():
     tools = [count_words]
 
     llm = ChatOpenAI(
-        model="anthropic/claude-3.5-sonnet",
+        model=MODEL,
         temperature=0,
         openai_api_key=os.getenv("OPENROUTER_API_KEY"),
         openai_api_base=OPENROUTER_API_URL,
@@ -49,7 +50,7 @@ def main():
         response = llm_with_tools.invoke(messages)
         return {"messages": [response]}
 
-    tool_node = ToolNode(tools)
+    tool_node = ToolNode(tools, handle_tool_errors=True)
 
     # 3. Define the Conditional Edge
     def should_continue(state):
@@ -68,7 +69,7 @@ def main():
         "agent", should_continue, {"continue": "action", "end": END}
     )
     workflow.add_edge("action", "agent")
-    app = workflow.compile()
+    app = workflow.compile().with_config(recursion_limit=25)
 
     # 5. Invoke the Agent
     query = "How many words are in the text 'I am a skilled AI engineer'?"

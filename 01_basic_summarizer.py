@@ -7,6 +7,8 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
+from model_config import MODEL, require_api_key
+
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1"
 
 
@@ -17,12 +19,13 @@ def main():
     """
     # Load environment variables from .env file
     load_dotenv()
+    require_api_key()
 
     # 1. Define the LLM we want to use
-    # We select a fast and cost-effective model from the Gemini family and
+    # We select a fast and cost-effective model (see model_config.py) and
     # configure the client to use OpenRouter's API.
     chat_model = ChatOpenAI(
-        model="google/gemini-2.0-flash-001",
+        model=MODEL,
         temperature=0.3,
         openai_api_key=os.getenv("OPENROUTER_API_KEY"),
         openai_api_base=OPENROUTER_API_URL,  # Using the constant defined above

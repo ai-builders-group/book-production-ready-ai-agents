@@ -15,4 +15,7 @@ __pycache__/
 
 # CRITICAL: Ignore local secrets and data artifacts.
 .env
+.env.*
+!.env.template
+.git/
 vectorstore/

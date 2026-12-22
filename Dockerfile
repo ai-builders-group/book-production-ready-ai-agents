@@ -18,4 +18,5 @@ RUN python create_vectorstore.py
 EXPOSE 8000
 
 # Step 7: Define the command to run when the container starts
+# Keys are not in the image. Pass them at run time: docker run -p 8000:8000 -v "$PWD/.env:/app/.env:ro" <image>
 CMD ["chainlit", "run", "app.py", "--host", "0.0.0.0", "--port", "8000"]

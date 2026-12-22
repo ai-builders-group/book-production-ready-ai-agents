@@ -2,7 +2,7 @@
 
 from typing import Annotated, List, TypedDict
 
-from langchain_core.messages import BaseMessage
+from langchain_core.messages import BaseMessage, SystemMessage
 from langchain_core.runnables import Runnable
 from langgraph.graph import END, StateGraph
 from langgraph.prebuilt import ToolNode
@@ -14,7 +14,9 @@ class AgentState(TypedDict):
     messages: Annotated[List[BaseMessage], lambda x, y: x + y]
 
 
-def create_graph_app(llm: Runnable, tools: list) -> Runnable:
+def create_graph_app(
+    llm: Runnable, tools: list, system_prompt: str | None = None
+) -> Runnable:
     """Factory function to create the LangGraph app."""
 
     # 1. Bind the tools to the LLM
@@ -24,10 +26,12 @@ def create_graph_app(llm: Runnable, tools: list) -> Runnable:
     def call_model(state):
         """The 'agent' node, which calls the LLM."""
         messages = state["messages"]
+        if system_prompt:
+            messages = [SystemMessage(content=system_prompt), *messages]
         response = llm_with_tools.invoke(messages)
         return {"messages": [response]}
 
-    tool_node = ToolNode(tools)
+    tool_node = ToolNode(tools, handle_tool_errors=True)
 
     # 3. Define the conditional edge
     def should_continue(state):
@@ -50,5 +54,6 @@ def create_graph_app(llm: Runnable, tools: list) -> Runnable:
     )
     workflow.add_edge("action", "agent")
 
-    app = workflow.compile()
+    # LangGraph's own default is 10,007 steps. Stop a looping agent early.
+    app = workflow.compile().with_config(recursion_limit=25)
     return app

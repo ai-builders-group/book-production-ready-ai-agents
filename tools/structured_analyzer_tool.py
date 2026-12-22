@@ -8,6 +8,7 @@ from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 from tenacity import retry, stop_after_attempt, wait_exponential
 
+from model_config import MODEL
 from schemas.function_analysis import FunctionAnalysis
 
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1"
@@ -41,7 +42,7 @@ def _analyze_with_retry_and_cache(code_snippet: str) -> FunctionAnalysis:
     """Internal function to perform the analysis with caching and retries."""
     print("\n--- Calling structured_code_analyzer (Cache miss or new input) ---\n")
     llm = ChatOpenAI(
-        model="mistralai/mistral-small-3.2-24b-instruct",
+        model=MODEL,
         temperature=0,
         openai_api_key=os.getenv("OPENROUTER_API_KEY"),
         openai_api_base=OPENROUTER_API_URL,

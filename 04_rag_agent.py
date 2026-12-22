@@ -7,6 +7,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langchain_openai import ChatOpenAI
 
 from agent_graph_factory import create_graph_app
+from model_config import MODEL, require_api_key
 from tools.retriever_tool import codebase_retriever
 from tools.word_counter import count_words
 
@@ -28,22 +29,22 @@ Here is the process you should follow:
 def main():
     """Main function to run the RAG-powered agent."""
     load_dotenv()
+    require_api_key()
     print("--- RAG Agent ---")
 
     # 1. Define the LLM
     llm = ChatOpenAI(
-        model="qwen/qwen3-coder-flash",
+        model=MODEL,
         temperature=0,
         openai_api_key=os.getenv("OPENROUTER_API_KEY"),
         openai_api_base=OPENROUTER_API_URL,
     )
-    llm_with_prompt = llm.bind(system=SYSTEM_PROMPT)
 
     # 2. Define the tools
     tools = [count_words, codebase_retriever]
 
     # 3. Create the app using our factory
-    app = create_graph_app(llm_with_prompt, tools)
+    app = create_graph_app(llm, tools, SYSTEM_PROMPT)
 
     # 4. Ask a question that can ONLY be answered by reading our code
     query = "How do you run an A/B test evaluation in this project?"

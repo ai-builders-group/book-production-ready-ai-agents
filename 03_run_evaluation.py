@@ -8,6 +8,7 @@ from langsmith import Client
 from langsmith.evaluation import evaluate
 
 from agent_graph_factory import create_graph_app
+from model_config import COMPARISON_MODEL, MODEL, require_api_key
 from tools.word_counter import count_words
 
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1"
@@ -16,10 +17,11 @@ OPENROUTER_API_URL = "https://openrouter.ai/api/v1"
 def main():
     """Main function to run A/B test evaluations on our agent."""
     load_dotenv()
+    require_api_key()
     client = Client()
 
     # 1. Define the models and dataset for our A/B test
-    models_to_test = ["anthropic/claude-sonnet-4", "qwen/qwen3-coder-flash"]
+    models_to_test = [MODEL, COMPARISON_MODEL]
     dataset_name = "word-count-golden-set"
 
     print(f"--- Running Evaluations on Dataset: '{dataset_name}' ---")

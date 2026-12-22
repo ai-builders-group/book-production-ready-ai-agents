@@ -1,6 +1,8 @@
 # file: app.py
 
+import hmac
 import os
+import traceback
 
 import chainlit as cl
 from dotenv import load_dotenv
@@ -8,10 +10,12 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langchain_openai import ChatOpenAI
 
 from agent_graph_factory import create_graph_app
+from model_config import MODEL, require_api_key
 from tools.retriever_tool import codebase_retriever
 from tools.structured_analyzer_tool import structured_code_analyzer
 
 load_dotenv()
+require_api_key()
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1"
 
 # --- CONSTITUTIONAL PROMPT ---
@@ -30,21 +34,30 @@ You are a highly-specialized AI Codebase Analyst. Your name is "CodeSage".
 """
 # -----------------------------
 
+# Set APP_PASSWORD and CHAINLIT_AUTH_SECRET before you put this app on a public address.
+if os.getenv("APP_PASSWORD"):
+
+    @cl.password_auth_callback
+    def check_password(username: str, password: str):
+        expected = os.environ["APP_PASSWORD"]
+        if hmac.compare_digest(password.encode(), expected.encode()):
+            return cl.User(identifier=username)
+
 
 @cl.on_chat_start
 async def start():
     """Initializes and sets up the agent for the user's session."""
     print("--- Starting new chat session ---")
     llm = ChatOpenAI(
-        model="anthropic/claude-3.5-sonnet",
+        model=MODEL,
         temperature=0,
         openai_api_key=os.getenv("OPENROUTER_API_KEY"),
         openai_api_base=OPENROUTER_API_URL,
     )
-    llm_with_prompt = llm.bind(system=SYSTEM_PROMPT)
     tools = [codebase_retriever, structured_code_analyzer]
-    app = create_graph_app(llm_with_prompt, tools)
+    app = create_graph_app(llm, tools, SYSTEM_PROMPT)
     cl.user_session.set("agent", app)
+    cl.user_session.set("messages", [])
     await cl.Message(
         content="Hello! I am CodeSage, your AI Codebase Analyst. How can I help you with the project's source code?"
     ).send()
@@ -57,11 +70,20 @@ async def main(message: cl.Message):
     Observability is enabled via environment variables, not explicit callbacks.
     """
     app = cl.user_session.get("agent")
-    inputs = {"messages": [HumanMessage(content=message.content)]}
+    history = cl.user_session.get("messages")
+    inputs = {"messages": [*history, HumanMessage(content=message.content)]}
 
     # No explicit callback handler needed. LangSmith tracing is handled by environment variables.
-    response = await app.ainvoke(inputs)
+    try:
+        response = await app.ainvoke(inputs)
+    except Exception as e:
+        traceback.print_exc()
+        await cl.Message(
+            content=f"Sorry, that failed ({type(e).__name__}). The server log has the details."
+        ).send()
+        return
 
+    cl.user_session.set("messages", response["messages"])
     final_answer = response.get("messages", [])[-1]
     if isinstance(final_answer, AIMessage):
         await cl.Message(content=final_answer.content).send()

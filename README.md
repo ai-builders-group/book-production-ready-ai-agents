@@ -41,6 +41,7 @@ source venv/bin/activate
 ```
 
 ### 3. Install Dependencies
+Use Python 3.11, 3.12 or 3.13. On a Mac, you need macOS 15 or later. Intel Macs will probably not work, because current PyTorch has no files for them. We have not tested these versions on a Mac.
 All required libraries are listed in `requirements.txt`.
 ```
 pip install -r requirements.txt
@@ -54,11 +55,29 @@ The application requires API keys for OpenRouter and LangSmith.
 2.  Open the new `.env` file in your editor.
 3.  Add your actual API keys from [OpenRouter](https://openrouter.ai/keys) and [LangSmith](https://smith.langchain.com/settings).
 
-### 5. Run the Application
+### 5. Index the Code
+Build the search index that the agent reads. Run this again whenever the files in `source_code/` change.
+```
+python create_vectorstore.py
+```
+This indexes the `source_code/` folder. If it has no Python files, the script first copies this project's own code into it. To refresh that copy, delete the folder and run the script again. To analyze another project, put its `.py` files there instead.
+
+### 6. Run the Application
 The final application is an interactive chat interface built with Chainlit.
 ```chainlit run app.py -w```
 
 Open your browser to `http://localhost:8000` to start interacting with your AI Codebase Analyst!
+
+### Which Model?
+Every script reads its model from `model_config.py`. The book prints older names, and most are no longer on OpenRouter's list. If you typed the code from the book, or use a chapter tag, write `mistralai/mistral-small-2603` there instead. To use another model, set `AGENT_MODEL` in `.env`; it needs tool calling and structured output. OpenRouter retires models, so if calls start to fail, run `python check_models.py`. It needs no API key.
+
+### Before You Deploy It
+Anyone who can open the app spends your OpenRouter credit. Before you put it on a public address:
+
+1.  Set `APP_PASSWORD` to a password of your choice, and `CHAINLIT_AUTH_SECRET` to the value that `python -c "import secrets; print(secrets.token_hex(32))"` prints. On Cloud Run, add both to `--set-env-vars` in your deploy command, and use only letters and digits in the password. Your `.env` file is not uploaded, so values that are only there do nothing. The app then asks every visitor to sign in, with any username. Without `APP_PASSWORD` there is no sign-in.
+2.  Set a credit limit on the API key in your OpenRouter key settings.
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed since the book was printed.
 
 ---
 
