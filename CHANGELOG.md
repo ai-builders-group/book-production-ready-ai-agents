@@ -20,6 +20,7 @@ Below, "the new code" means the `main` branch.
 | The web app had no sign-in | Anyone who deployed it | Use the new code, then set `APP_PASSWORD` (see the README) and a credit limit on your key |
 | The package list printed in Chapter 8 can no longer be installed | Anyone who typed it from the book | Use `requirements.txt` from `main` |
 | A missing key gave an error about OpenAI | Everyone | Scripts now name `OPENROUTER_API_KEY` |
+| On Windows, building the index could stop with a `UnicodeDecodeError` | Windows users who cloned `main` | Use the new `create_vectorstore.py`, then run it again |
 | If a model call failed in `06_resilient_agent.py`, the index stayed in its backup folder | Users of that script | Run `python create_vectorstore.py` again |
 
 Also new: tested, pinned package versions without four unused packages, and `check_models.py`, which tells you when a model is being retired.

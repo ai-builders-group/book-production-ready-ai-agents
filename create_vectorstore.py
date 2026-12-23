@@ -34,7 +34,12 @@ def main():
 
     # 1. Load: Ingest all .py files from the source_code directory.
     print(f"Loading documents from {SOURCE_CODE_PATH}...")
-    loader = DirectoryLoader(SOURCE_CODE_PATH, glob="**/*.py", loader_cls=TextLoader)
+    loader = DirectoryLoader(
+        SOURCE_CODE_PATH,
+        glob="**/*.py",
+        loader_cls=TextLoader,
+        loader_kwargs={"encoding": "utf-8"},
+    )
     documents = loader.load()
     print(f"Loaded {len(documents)} document(s).")
 
