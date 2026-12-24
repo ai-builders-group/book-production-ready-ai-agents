@@ -6,3 +6,9 @@ __pycache__/
 .vscode/
 .DS_Store
 vectorstore/
+
+# Secrets and history must never enter the image
+**/.env
+**/.env.*
+!.env.template
+.git/
