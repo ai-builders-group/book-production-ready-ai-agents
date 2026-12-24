@@ -4,7 +4,7 @@
 
 **If you built a Docker image from this repository or from the book with your `.env` file in the folder, and shared or pushed that image, replace your keys now.** The image contains the file, and anyone who can pull the image can read it. Replace every key you kept in that file, usually OpenRouter and LangSmith: delete the old key on the provider's website and create a new one. The key pages are https://openrouter.ai/keys and https://smith.langchain.com/settings. Deleting the image is not enough. Images built from `main` no longer contain `.env`: the Dockerfile's last lines show how to pass it when you start the container. Use that command, because the one in the book passes no keys.
 
-The `ch13` and `ch14` tags and the files printed in Chapter 13 still copy `.env`. Before you build from any of them, add the lines `**/.env` and `**/.env.*` to `.dockerignore`.
+The files printed in Chapter 13 of older copies of the book still copy `.env`. Before you build from them, add the lines `**/.env` and `**/.env.*` to `.dockerignore`. The `ch13` and `ch14` tags have the corrected files since December 24, 2026. If you downloaded the code earlier, run `git fetch --tags --force` before you use a tag.
 
 Below, "the new code" means the `main` branch.
 
@@ -25,4 +25,4 @@ Below, "the new code" means the `main` branch.
 
 Also new: tested, pinned package versions without four unused packages, and `check_models.py`, which tells you when a model is being retired.
 
-The chapter tags have not changed.
+Of the chapter tags, only `ch13` and `ch14` have changed: their Docker images no longer contain your `.env` file or the Git history.
